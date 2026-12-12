@@ -5,12 +5,12 @@
    - Sivuston versionumero näkyy valikon alareunassa. */
 (() => {
   /* sivuston versio: nosta tätä, lisää rivi CHANGELOG.md:hen ja tee samanniminen git-tagi (ks. README) */
-  const SITE_VERSION = '1.12.1';
+  const SITE_VERSION = '1.12.2';
 
   /* teksti napin vieressä osioiden järjestyksessä (data-s / data-i), sivun kielen mukaan */
   const SECTION_LABELS = {
-    fi: ['neljä roolia', 'rooli 1/4 · arkkitehti', 'rooli 2/4 · yrittäjä', 'rooli 3/4 · valtuutettu', 'rooli 4/4 · isä', 'yhteys · auki'],
-    en: ['four roles', 'role 1/4 · architect', 'role 2/4 · entrepreneur', 'role 3/4 · councillor', 'role 4/4 · father', 'contact · open'],
+    fi: ['neljä roolia', 'rooli 1/4 · principal', 'rooli 2/4 · yrittäjä', 'rooli 3/4 · valtuutettu', 'rooli 4/4 · isä', 'yhteys · auki'],
+    en: ['four roles', 'role 1/4 · principal', 'role 2/4 · entrepreneur', 'role 3/4 · councillor', 'role 4/4 · father', 'contact · open'],
   };
   const labels = SECTION_LABELS[document.documentElement.lang] || SECTION_LABELS.fi;
   /* osio on aktiivinen, kun sen yläreuna on ohittanut tämän kohdan näytön korkeudesta */

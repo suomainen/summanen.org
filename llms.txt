@@ -1,12 +1,12 @@
 # Oskari Summanen
 
-> Oskari Summanen on paimiolainen järjestelmäarkkitehti, yrittäjä ja kaupunginvaltuutettu. Hänellä on yli 20 vuoden kokemus IT-alalta ja yli 10 vuoden kokemus paikkatiedosta. Osaamisalueet: paikkatieto, data, automaatio, tekoäly ja ohjelmistokehityksen elinkaari (SDLC).
+> Oskari Summanen on paimiolainen yrittäjä ja kaupunginvaltuutettu, joka työskentelee Sitowise Oy:ssä tehtävässä Principal, Technology Operations. Hänellä on yli 20 vuoden kokemus IT-alalta ja yli 10 vuoden kokemus paikkatiedosta. Osaamisalueet: paikkatieto, data, automaatio, tekoäly ja ohjelmistokehityksen elinkaari (SDLC).
 
 Tämä on summanen.org-sivuston tiivistelmä tekoälyhakukoneille ja kielimalleille. Sivusto on suomeksi, ja englanninkielinen versio on osoitteessa https://summanen.org/en/. Tiivistelmä englanniksi on tämän tiedoston lopussa (In English).
 
 ## Roolit
 
-- **Järjestelmäarkkitehti, Sitowise Oy:** Digi-liiketoiminta-alueen Core Ops -tiimin esihenkilö. Vastaa yhteisistä palvelualustoista, kehitysympäristöistä, käyttövaltuuksista ja teknologian kustannuksista. Tekoälyratkaisujen käyttöönotto ja hallinta. Digi Techboardin puheenjohtaja Suomessa ja Ruotsissa.
+- **Principal, Technology Operations, Sitowise Oy:** Digi-liiketoiminta-alueen Core Ops -tiimin esihenkilö. Vastaa yhteisistä palvelualustoista, kehitysympäristöistä, käyttövaltuuksista ja teknologian kustannuksista. Tekoälyratkaisujen käyttöönotto ja hallinta. Digi Techboardin puheenjohtaja Suomessa ja Ruotsissa.
 - **Yrittäjä, summanen.org:** Analyysi- ja automaatiotyötä IT-kentällä ja paikkatiedoissa. Rekisterivertailu, joka nostaa esiin rakennukset, jotka puuttuvat rekisteristä tai ovat siellä väärin. Kumppanina VLiNdATA Oy.
 - **Kaupunginvaltuutettu, Paimio:** Valtuusto, ympäristölautakunta ja teknisen lautakunnan varajäsenyys vuodesta 2025. Paimion kaupungin tietohallinnossa 2010–2023, viimeksi ICT-pääsuunnittelijana.
 - **Isä:** Kolme teini-ikäistä poikaa.
@@ -21,11 +21,11 @@ Tämä on summanen.org-sivuston tiivistelmä tekoälyhakukoneille ja kielimallei
 
 ## In English
 
-Oskari Summanen is a systems architect, entrepreneur and city councillor from Paimio, Finland. He has over 20 years of experience in IT and over 10 years in geospatial data. Areas of expertise: geospatial data, data, automation, AI and the software development life cycle (SDLC). The site is primarily in Finnish; the English version is at https://summanen.org/en/.
+Oskari Summanen is an entrepreneur and city councillor from Paimio, Finland, working as Principal, Technology Operations at Sitowise Oy. He has over 20 years of experience in IT and over 10 years in geospatial data. Areas of expertise: geospatial data, data, automation, AI and the software development life cycle (SDLC). The site is primarily in Finnish; the English version is at https://summanen.org/en/.
 
 ## Roles
 
-- **Systems Architect, Sitowise Oy:** Team lead of the Core Ops team in the Digi business area. Responsible for shared service platforms, development environments, access rights and technology costs. Deploying and managing AI solutions. Chair of the Digi Techboard in Finland and Sweden.
+- **Principal, Technology Operations, Sitowise Oy:** Team lead of the Core Ops team in the Digi business area. Responsible for shared service platforms, development environments, access rights and technology costs. Deploying and managing AI solutions. Chair of the Digi Techboard in Finland and Sweden.
 - **Entrepreneur, summanen.org:** Analysis and automation work in IT and geospatial data. Register comparison that brings to light buildings missing from the register or recorded incorrectly. Partner: VLiNdATA Oy.
 - **City Councillor, Paimio:** Member of the city council and the environmental board, and deputy member of the technical board, since 2025. City of Paimio IT administration 2010–2023, most recently as Principal ICT Planner.
 - **Father:** Three teenage sons.

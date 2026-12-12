@@ -1,6 +1,6 @@
 # summanen.org – nettisivut
 
-Oskari Summasen henkilö- ja yrityssivu: järjestelmäarkkitehti, yrittäjä, kaupunginvaltuutettu ja isä. Sivu on yksi staattinen HTML-sivu, jonka taustalla on three.js:llä tehty 3D-metsä ja vierityksen mukana etenevä kamera.
+Oskari Summasen henkilö- ja yrityssivu: Principal (Technology Operations), yrittäjä, kaupunginvaltuutettu ja isä. Sivu on yksi staattinen HTML-sivu, jonka taustalla on three.js:llä tehty 3D-metsä ja vierityksen mukana etenevä kamera.
 
 **Sivu:** https://summanen.org/
 **Julkaisu:** GitHub Pages, `main`-haaran juuresta. Verkkotunnus on määritelty `CNAME`-tiedostossa, ja DNS on GoDaddyssa.
