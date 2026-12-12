@@ -31,3 +31,9 @@ build/
 *.log
 *.bak
 *.orig
+
+# Julkaisu (tools/julkaisu.ps1): Clauden toimittamat muutokset ja etäjulkaisun tiedostot
+*.bundle
+julkaise.pyynto
+julkaise.kaynnissa
+julkaisu-tulos.txt

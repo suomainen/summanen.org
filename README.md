@@ -36,6 +36,9 @@ img/                  logot (WebP), henkilökuvat ja jakokuva (og-kuva.jpg)
   icons/              Android-kuvakkeet (192/512 px)
 tools/
   three-entry.js      three.js:n osat, joista js/vendor/three.min.js kootaan
+  julkaisu.ps1        julkaisu GitHubiin edistymisnäkymällä (käynnistys: julkaisu.cmd, ks. Julkaisu)
+  julkaisu-vahti.ps1  etäjulkaisu: ajastettu tehtävä, joka julkaisee pyynnöstä
+  logo.txt            julkaisunäkymän summanen.org-logo (värikoodit)
 package.json          kirjastojen versiot (Dependabot) ja three.js:n koontikomento
 package-lock.json     kirjastojen tarkat versiot
 SECURITY.md           haavoittuvuuksien ilmoittaminen
@@ -63,6 +66,29 @@ python -m http.server
 
 ## Julkaisu
 
+Helpoin tapa on tuplaklikata repon juuressa olevaa `julkaisu.cmd`-tiedostoa. Se on vain tällä koneella (ei versionhallinnassa, ks. `.git/info/exclude`) ja käynnistää `tools/julkaisu.ps1`:n, joka näyttää jokaisen vaiheen omalla rivillään:
+
+1. **Tuonti:** tuo Clauden toimittamat muutokset (`*.bundle` repon juuressa) ja poistaa tiedostot.
+2. **Tarkistukset:** `js/menu.js`:n `SITE_VERSION` ja `CHANGELOG.md`:n ylin versio täsmäävät. Muutoslokin ensimmäinen kohta on commit-viestin otsikko ja tagin kuvaus. Jos versio on jo tagattu ja sivun tiedostot ovat muuttuneet sen jälkeen, julkaisu pysähtyy ja pyytää nostamaan versiota. Pelkät README-, työkalu- ja asetusmuutokset menevät ylläpitojulkaisuna ilman uutta numeroa.
+3. **GitHub-tila:** hakee GitHubin muutokset (esim. Dependabot) ennen pushia.
+4. **Koonti** ja 5. **Testit:** vain valinnalla `-Koonti`: `npm ci`, `npm run build:three` ja `npm audit`.
+6. **Tallennus:** commit ja versiotagi `vX.Y.Z`, jos sitä ei vielä ole.
+7. **GitHub:** `git push --follow-tags`.
+8. **Sivu:** odottaa enintään 5 minuuttia, että https://summanen.org/ näyttää uuden version.
+
+Valinnat (komentoriviltä, esim. `julkaisu.cmd -Demo`):
+
+- `-Demo` näyttää vaiheet muuttamatta mitään
+- `-NoPush` kaikki paitsi GitHub
+- `-Koonti` lisäksi three.js-koonti ja riippuvuuksien tarkistus
+- `-AsennaVahti` / `-PoistaVahti` etäjulkaisu (alla)
+
+Lokit ovat kansiossa `%TEMP%\summanen_org_julkaisu`. Virheessä lokin loppu näkyy vaiheiden alla.
+
+**Etäjulkaisu puhelimella:** `julkaisu.cmd -AsennaVahti` asentaa ajastetun tehtävän, joka tarkistaa kolmen minuutin välein, onko repon juuressa tiedosto `julkaise.pyynto` (Claude tekee sen pyynnöstä). Vahti ajaa julkaisun ja kirjoittaa tuloksen tiedostoon `julkaisu-tulos.txt`. Se ei julkaise, jos kansiossa on tallentamattomia muutoksia. Kone on oltava päällä ja käyttäjä kirjautuneena.
+
+Käsin:
+
 ```
 git add -A
 git commit -m "Kuvaus muutoksesta"
@@ -87,6 +113,8 @@ git push --follow-tags
 ```
 
 `--follow-tags` vie GitHubiin myös versiomerkinnät (tagit).
+
+Kohdan 3 voi tehdä myös tuplaklikkaamalla `julkaisu.cmd` (ks. Julkaisu): se tekee commitin ja tagin muutoslokin perusteella ja vie ne GitHubiin.
 
 ## Analytiikka ja evästeet
 
