@@ -279,6 +279,26 @@ function Last-Line([string]$tag) {
 $GitExe = (Get-Command git -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source
 function Git { $eap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'; try { & $GitExe -C $Repo @args 2>&1 } finally { $ErrorActionPreference = $eap } }
 
+# Puuttuva ohjelma asennetaan wingetillä (Windowsin oma paketinhallinta). Konekohtainen asennus voi kysyä
+# ylläpitäjän lupaa (UAC). Asennuksen jälkeen PATH luetaan uudelleen, jotta ohjelma löytyy samassa ajossa.
+function Update-PathFromRegistry {
+    $koneen = [Environment]::GetEnvironmentVariable('Path', 'Machine')
+    $kayttajan = [Environment]::GetEnvironmentVariable('Path', 'User')
+    $env:Path = (@($koneen, $kayttajan) | Where-Object { $_ }) -join ';'
+}
+function Install-Missing([string]$komento, [string]$wingetId, [string]$nimi, [string]$ohje) {
+    if (Get-Command $komento -CommandType Application -ErrorAction SilentlyContinue) { return }
+    Update-PathFromRegistry   # ehkä asennettu tämän ikkunan avaamisen jälkeen
+    if (Get-Command $komento -CommandType Application -ErrorAction SilentlyContinue) { return }
+    if (-not $OnWindows -or -not (Get-Command winget -ErrorAction SilentlyContinue)) { Fail "$nimi puuttuu, eikä wingetiä ole asennuksen tekemiseen. $ohje" }
+    Tick "$nimi puuttuu · asennetaan (winget $wingetId)"
+    Run ('asennus-' + $komento) "winget install --id $wingetId --exact --silent --accept-package-agreements --accept-source-agreements --disable-interactivity" -onTick { $x = Last-Line ('asennus-' + $komento); if ($x) { Tick ("asennetaan $nimi · " + $x) } }
+    Update-PathFromRegistry
+    if (-not (Get-Command $komento -CommandType Application -ErrorAction SilentlyContinue)) { Fail "$nimi asennettiin, mutta komentoa $komento ei löydy. Avaa uusi ikkuna ja aja $CmdName uudelleen." }
+    $script:Asennetut += $nimi
+}
+$Asennetut = @()
+
 # SHA-256 edistymispalkilla (isot tiedostot)
 function Hash-File([string]$path) {
     $sha = [Security.Cryptography.SHA256]::Create(); $fs = [IO.File]::OpenRead($path)
@@ -333,7 +353,10 @@ Step 'Tuonti' 'git bundle' {
 # 2 versio ja muutosloki täsmäävät; julkaistua versiota ei muuteta sivujen osalta ilman uutta numeroa
 Step 'Tarkistukset' 'git, versio, muutosloki' {
     if ($Demo) { Demo-Work 'tarkistusta' 4 150; $script:Title = 'Demo'; return 'demo · versio ' + $Version }
-    if (-not $GitExe) { Fail 'Git puuttuu. Asenna Git for Windows.' }
+    if (-not $GitExe) {
+        Install-Missing 'git' 'Git.Git' 'Git' 'Asenna Git for Windows: https://git-scm.com/download/win'
+        $script:GitExe = (Get-Command git -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source
+    }
     $script:Version = Get-Version
     $loki = @(Get-Content -LiteralPath (Join-Path $Repo 'CHANGELOG.md') -Encoding UTF8)
     $rivi = [array]::IndexOf($loki, "## $Version")
@@ -379,7 +402,7 @@ Step 'GitHub-tila' 'git fetch' {
 Step 'Koonti' 'npm ci, three.js, GSAP' {
     if ($EiKoontia) { Skip 'ohitettu (-EiKoontia)' }
     if ($Demo) { Demo-Work 'vaihetta' $BuildPages 400; return 'js/vendor koottu (demo)' }
-    if (-not (Get-Command npm -ErrorAction SilentlyContinue)) { Fail 'Node.js (npm) puuttuu. Asenna Node.js LTS tai aja julkaisu.cmd -EiKoontia.' }
+    Install-Missing 'npm' 'OpenJS.NodeJS.LTS' 'Node.js' 'Asenna Node.js LTS (https://nodejs.org) tai aja julkaisu.cmd -EiKoontia.'
     $k = @{ n = 0; last = 'npm ci'; koko = '' }
     Run 'koonti' $BuildCmd -onLine {
         param($l, $isErr)
@@ -391,7 +414,7 @@ Step 'Koonti' 'npm ci, three.js, GSAP' {
     if ($koottu.Count -and (Git tag --list ($TagPrefix + $Version))) {
         Fail "Koonti muutti sivun kirjastoja, mutta versio $Version on jo julkaistu. Nosta versio: $VersionFile ja CHANGELOG.md." (($koottu | Select-Object -First 10) -join "`n")
     }
-    'js/vendor koottu' + $(if ($k.koko) { ' · three.min.js ' + $k.koko } else { '' }) + $(if ($koottu.Count) { (' · {0} tiedostoa muuttui' -f $koottu.Count) } else { ' · ei muutoksia' })
+    $(if ($Asennetut.Count) { 'asennettu ' + ($Asennetut -join ', ') + ' · ' } else { '' }) + 'js/vendor koottu' + $(if ($k.koko) { ' · three.min.js ' + $k.koko } else { '' }) + $(if ($koottu.Count) { (' · {0} tiedostoa muuttui' -f $koottu.Count) } else { ' · ei muutoksia' })
 }
 
 # 5 riippuvuuksien tarkistus: npm audit päättyy virheeseen, jos haavoittuvuuksia löytyy

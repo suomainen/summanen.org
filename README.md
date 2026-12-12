@@ -84,6 +84,8 @@ Valinnat (komentoriviltä, esim. `julkaisu.cmd -Demo`):
 - `-EiKoontia` ilman koontia ja `npm auditia` (esim. ilman verkkoa)
 - `-AsennaVahti` / `-PoistaVahti` etäjulkaisu (alla)
 
+Jos Git tai Node.js puuttuu, julkaisu asentaa sen wingetillä (Windowsin paketinhallinta; asennus voi kysyä ylläpitäjän lupaa) ja jatkaa samassa ajossa.
+
 Lokit ovat kansiossa `%TEMP%\summanen_org_julkaisu`. Virheessä lokin loppu näkyy vaiheiden alla.
 
 **Etäjulkaisu puhelimella:** `julkaisu.cmd -AsennaVahti` asentaa ajastetun tehtävän, joka tarkistaa kolmen minuutin välein, onko repon juuressa tiedosto `julkaise.pyynto` (Claude tekee sen pyynnöstä). Vahti ajaa julkaisun ja kirjoittaa tuloksen tiedostoon `julkaisu-tulos.txt`. Se ei julkaise, jos kansiossa on tallentamattomia muutoksia. Kone on oltava päällä ja käyttäjä kirjautuneena.
