@@ -8,6 +8,10 @@ Sivuston versiot. Numero on muotoa **pää.osa.korjaus**:
 
 Nykyinen versio näkyy sivun valikon alareunassa. Jokaisella versiolla on samanniminen git-tagi (esim. `v1.7.0`).
 
+## 1.12.6
+
+- Ulkoisten linkkien nuoli (↗) näkyy tekstinä myös Samsungin puhelimissa, ei sinisenä emojina.
+
 ## 1.12.5
 
 - Logossa piste on nyt oranssi kuten "org" (sama kuin käyntikortissa): yläpalkin, yhteystietojen ja yrittäjäosion logo sekä jakokuvat.
