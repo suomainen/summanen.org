@@ -13,7 +13,11 @@
    9. Evästeilmoitus
    10. Evästesivu (evasteet/, en/cookies/)
    11. Apuluokat
-   12. Näyttökoot ja käyttäjän asetukset */
+   12. Näyttökoot ja käyttäjän asetukset
+
+   Vanhat selaimet: clamp()-, min()-, max()- ja inset-määrittelyjen edellä on tarkoituksella sama
+   ominaisuus kiinteänä arvona (esim. "font-size: 11vw; font-size: clamp(...)"). Selain, joka ei tunne
+   uutta muotoa (Safari ennen 13.1:tä, Chrome ennen 79:ää), käyttää ensimmäistä; muut ohittavat sen. */
 
 
 /* 1. Muuttujat ja perusasetukset ------------------------------------------- */
@@ -68,7 +72,7 @@ button:focus-visible { outline: 2px solid var(--ember); outline-offset: 4px; bor
 
 /* 3D-metsä häivytetään näkyviin, kun se on käynnistynyt (js/forest.js lisää .on-luokan) */
 #city {
-  position: fixed; inset: 0; z-index: 0;
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; z-index: 0;
   display: block; width: 100%; height: 100%;
   opacity: 0; transition: opacity 1.4s ease;
 }
@@ -76,7 +80,7 @@ button:focus-visible { outline: 2px solid var(--ember); outline-offset: 4px; bor
 
 /* värikkäät valokeilat ja reunojen tummennus metsän päällä */
 .air {
-  position: fixed; inset: 0; z-index: 1;
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; z-index: 1;
   pointer-events: none;
   background:
     radial-gradient(ellipse 70% 50% at 50% 85%, rgba(var(--mint-rgb), 0.16), transparent 70%),
@@ -194,7 +198,7 @@ button:focus-visible { outline: 2px solid var(--ember); outline-offset: 4px; bor
 
 .menu__list {
   position: absolute; top: calc(100% + 10px); right: 0;
-  width: min(320px, calc(100vw - 32px));
+  width: 320px; max-width: calc(100vw - 32px);
   margin: 0; padding: 8px; list-style: none;
   background: rgba(var(--void-rgb), 0.97);
   border: 1px solid var(--line); border-radius: 14px;
@@ -253,13 +257,13 @@ main { position: relative; z-index: 4; overflow-x: clip; }
   position: relative; isolation: isolate;
   display: flex; flex-direction: column; justify-content: center; gap: 20px;
   min-height: 100vh; max-width: 1180px;
-  margin: 0 auto; padding: 16vh min(7vw, 96px);   /* reunus enintään 96 px: leveällä näytöllä sisältö ei kapene */
+  margin: 0 auto; padding: 16vh 7vw; padding: 16vh min(7vw, 96px);   /* reunus enintään 96 px: leveällä näytöllä sisältö ei kapene */
 }
 .scene--right { align-items: flex-end; text-align: right; }
 
 /* tumma häivytys tekstipalstan takana, jotta teksti erottuu metsästä */
 .scene::before {
-  content: ""; position: absolute; inset: 0 -50vw; z-index: -1;
+  content: ""; position: absolute; top: 0; right: -50vw; bottom: 0; left: -50vw; inset: 0 -50vw; z-index: -1;
   pointer-events: none;
   background: linear-gradient(90deg,
     rgba(var(--void-rgb), 0.78) 0%, rgba(var(--void-rgb), 0.78) calc(50vw + 30%),
@@ -289,15 +293,15 @@ h1, h2 {
   line-height: 0.94; letter-spacing: -0.04em;
   text-wrap: balance;
 }
-h1 { font-size: clamp(46px, 11vw, 136px); }
+h1 { font-size: 11vw; font-size: clamp(46px, 11vw, 136px); }
 /* englanninkielinen pääotsikko ("one approach") on pidempi, joten sitä pienennetään vähän */
-html[lang="en"] h1 { font-size: clamp(42px, 9.2vw, 112px); }
-h2 { font-size: clamp(36px, 7.4vw, 96px); }
+html[lang="en"] h1 { font-size: 9.2vw; font-size: clamp(42px, 9.2vw, 112px); }
+h2 { font-size: 7.4vw; font-size: clamp(36px, 7.4vw, 96px); }
 
 .glow { color: var(--ember); text-shadow: 0 0 30px rgba(var(--ember-rgb), 0.35); }
 
 /* leipäteksti */
-.say { margin: 0; max-width: 48ch; font-size: clamp(15px, 1.7vw, 19px); color: var(--text-2); }
+.say { margin: 0; max-width: 48ch; font-size: 17px; font-size: clamp(15px, 1.7vw, 19px); color: var(--text-2); }
 .scene--right .say { margin-left: auto; }
 
 /* ohut varjo erottaa tekstin taustan viivoista */
@@ -336,8 +340,8 @@ h2 { font-size: clamp(36px, 7.4vw, 96px); }
 /* 6. Logo-otsikot ja sivustolinkit ------------------------------------------ */
 
 .logo-h { line-height: 0; }
-.logo-h img { display: block; width: clamp(240px, 42vw, 520px); max-width: 100%; height: auto; }
-.logo-h .logo-paimio { width: clamp(220px, 28vw, 360px); }
+.logo-h img { display: block; width: 42vw; width: clamp(240px, 42vw, 520px); max-width: 100%; height: auto; }
+.logo-h .logo-paimio { width: 28vw; width: clamp(220px, 28vw, 360px); }
 
 /* Sitowisen ja Paimion logot ovat linkkejä */
 .logo-link { display: inline-block; border-radius: 6px; transition: transform .2s ease, opacity .2s ease; }
@@ -360,7 +364,7 @@ h2 { font-size: clamp(36px, 7.4vw, 96px); }
 }
 .values h3 {
   margin: 0 0 6px;
-  font-family: var(--display); font-weight: 700; font-size: clamp(18px, 2.2vw, 24px); letter-spacing: -0.02em;
+  font-family: var(--display); font-weight: 700; font-size: 22px; font-size: clamp(18px, 2.2vw, 24px); letter-spacing: -0.02em;
   transition: color .25s ease;
 }
 .values p { margin: 0; font-size: 15.5px; line-height: 1.55; color: var(--text-2); }
@@ -401,7 +405,7 @@ h2 { font-size: clamp(36px, 7.4vw, 96px); }
 .contact p { margin: 0; }
 .vcard__name {
   font-family: var(--display-name); font-weight: 800;
-  font-size: clamp(22px, 2.6vw, 30px); line-height: 1.1; letter-spacing: -0.02em;
+  font-size: 26px; font-size: clamp(22px, 2.6vw, 30px); line-height: 1.1; letter-spacing: -0.02em;
 }
 .contact .vcard__role { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
 .vcard__role img { width: auto; height: 20px; }
@@ -415,7 +419,7 @@ h2 { font-size: clamp(36px, 7.4vw, 96px); }
 
 .contact .k { font-size: 12px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); }
 .contact .v {
-  font-family: var(--display); font-weight: 600; font-size: clamp(17px, 1.9vw, 22px);
+  font-family: var(--display); font-weight: 600; font-size: 19px; font-size: clamp(17px, 1.9vw, 22px);
   overflow-wrap: anywhere;
 }
 .contact .v a {
@@ -424,7 +428,7 @@ h2 { font-size: clamp(36px, 7.4vw, 96px); }
   text-decoration-thickness: 2px; text-underline-offset: 5px;
 }
 .contact .v a:hover { color: var(--ember); }
-.contact .v--nowrap { font-size: clamp(15px, 1.5vw, 19px); white-space: nowrap; overflow-wrap: normal; }
+.contact .v--nowrap { font-size: 16px; font-size: clamp(15px, 1.5vw, 19px); white-space: nowrap; overflow-wrap: normal; }
 .v--row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 
 /* some-palveluiden logot pyöreinä nappeina, samaan tyyliin kuin kopiointinapit */
@@ -461,7 +465,7 @@ h2 { font-size: clamp(36px, 7.4vw, 96px); }
   position: fixed; z-index: 20;
   left: calc(16px + env(safe-area-inset-left, 0px));
   bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-  width: min(440px, calc(100vw - 32px));
+  width: 440px; max-width: calc(100vw - 32px);
   padding: 20px 22px;
   background: rgba(var(--void-rgb), 0.97);
   border: 1px solid var(--line); border-radius: 14px;
@@ -493,10 +497,10 @@ h2 { font-size: clamp(36px, 7.4vw, 96px); }
   max-width: 820px; margin: 0 auto; padding: 120px 7vw 96px;
 }
 .doc section { display: flex; flex-direction: column; gap: 16px; }
-.doc-page .doc h1 { font-size: clamp(40px, 7vw, 84px); }
+.doc-page .doc h1 { font-size: 7vw; font-size: clamp(40px, 7vw, 84px); }
 .doc h2 {
   margin: 28px 0 0;
-  font-family: var(--display); font-weight: 700; font-size: clamp(22px, 2.6vw, 30px);
+  font-family: var(--display); font-weight: 700; font-size: 26px; font-size: clamp(22px, 2.6vw, 30px);
   line-height: 1.15; letter-spacing: -0.02em;
 }
 .doc .say { max-width: none; }
@@ -565,7 +569,7 @@ h2 { font-size: clamp(36px, 7.4vw, 96px); }
   }
   .scene--contact > :not(.vcard) { grid-column: 1; }
   .scene--contact > .vcard { grid-column: 2; grid-row: 1 / span 4; align-self: center; }
-  .scene--contact h2 { font-size: clamp(40px, 4.6vw, 66px); }
+  .scene--contact h2 { font-size: 4.6vw; font-size: clamp(40px, 4.6vw, 66px); }
 }
 
 /* neljä palstaa vasta, kun pisinkin otsikko (VLiNdATA Oy kuvan kanssa) mahtuu */

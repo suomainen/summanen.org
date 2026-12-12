@@ -8,6 +8,10 @@ Sivuston versiot. Numero on muotoa **pää.osa.korjaus**:
 
 Nykyinen versio näkyy sivun valikon alareunassa. Jokaisella versiolla on samanniminen git-tagi (esim. `v1.7.0`).
 
+## 1.12.7
+
+- Vanhat selaimet (esim. Safari ennen 13.1:tä, Chrome ennen 79:ää): otsikoille ja teksteille varakoot, joten isot otsikot eivät enää jää pieniksi. Nykyselaimissa ulkoasu ei muutu.
+
 ## 1.12.6
 
 - Ulkoisten linkkien nuoli (↗) näkyy tekstinä myös Samsungin puhelimissa, ei sinisenä emojina.
