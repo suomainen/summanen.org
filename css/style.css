@@ -253,7 +253,7 @@ main { position: relative; z-index: 4; overflow-x: clip; }
   position: relative; isolation: isolate;
   display: flex; flex-direction: column; justify-content: center; gap: 20px;
   min-height: 100vh; max-width: 1180px;
-  margin: 0 auto; padding: 16vh 7vw;
+  margin: 0 auto; padding: 16vh min(7vw, 96px);   /* reunus enintään 96 px: leveällä näytöllä sisältö ei kapene */
 }
 .scene--right { align-items: flex-end; text-align: right; }
 
@@ -568,7 +568,8 @@ h2 { font-size: clamp(36px, 7.4vw, 96px); }
   .scene--contact h2 { font-size: clamp(40px, 4.6vw, 66px); }
 }
 
-@media (max-width: 1000px) {
+/* neljä palstaa vasta, kun pisinkin otsikko (VLiNdATA Oy kuvan kanssa) mahtuu */
+@media (max-width: 1080px) {
   .values { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
