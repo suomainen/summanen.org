@@ -8,6 +8,10 @@ Sivuston versiot. Numero on muotoa **pää.osa.korjaus**:
 
 Nykyinen versio näkyy sivun valikon alareunassa. Jokaisella versiolla on samanniminen git-tagi (esim. `v1.7.0`).
 
+## 1.12.5
+
+- Logossa piste on nyt oranssi kuten "org" (sama kuin käyntikortissa): yläpalkin, yhteystietojen ja yrittäjäosion logo sekä jakokuvat.
+
 ## 1.12.4
 
 - Leveillä näytöillä osioiden sisältö ei enää kapene: laatikoiden otsikot ja tekstit eivät mene päällekkäin, eikä yhteystietokortti peitä otsikkoa. Neljä laatikkoa rinnakkain vasta yli 1080 px leveydellä.
