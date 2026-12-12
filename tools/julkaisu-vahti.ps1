@@ -2,7 +2,7 @@
 # (asennus: julkaisu.cmd -AsennaVahti, poisto: julkaisu.cmd -PoistaVahti).
 # Jos repon juuressa on tiedosto julkaise.pyynto, vahti ajaa julkaisu.ps1:n ja kirjoittaa tuloksen tiedostoon
 # julkaisu-tulos.txt. Claude tekee pyynnön, kun pyydät julkaisua puhelimella, ja lukee tuloksen.
-# Pyyntötiedoston sisältö: tyhjä = tavallinen julkaisu, "koonti" = myös three.js-koonti ja npm audit.
+# Pyyntötiedoston sisältö: tyhjä = tavallinen julkaisu (koonti ja npm audit mukana), "eikoontia" = ilman niitä.
 # Jos kansiossa on tallentamattomia muutoksia (keskeneräistä omaa työtä), mitään ei julkaista.
 param([string]$Repo = (Split-Path -Parent $PSScriptRoot))
 $ErrorActionPreference = 'Stop'
@@ -27,7 +27,7 @@ try {
         $koodi = 2
     } else {
         $arg = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $PSScriptRoot 'julkaisu.ps1'), '-Repo', $Repo)
-        if ($valinnat -match 'koonti') { $arg += '-Koonti' }
+        if ($valinnat -match 'eikoontia') { $arg += '-EiKoontia' }
         $ErrorActionPreference = 'Continue'
         $out = & powershell.exe @arg 2>&1 | Out-String
         $koodi = $LASTEXITCODE

@@ -8,6 +8,10 @@ Sivuston versiot. Numero on muotoa **pää.osa.korjaus**:
 
 Nykyinen versio näkyy sivun valikon alareunassa. Jokaisella versiolla on samanniminen git-tagi (esim. `v1.7.0`).
 
+## 1.12.3
+
+- GSAP päivitetty versioon 3.15.1 (Dependabot). Julkaisu kokoaa kirjastot ja ajaa npm auditin aina.
+
 ## 1.12.2
 
 - Uusi titteli Sitowisessa: Principal, Technology Operations (sivu, valikko, kuvaukset, hakukonetiedot ja llms.txt).

@@ -39,7 +39,7 @@ tools/
   julkaisu.ps1        julkaisu GitHubiin edistymisnäkymällä (käynnistys: julkaisu.cmd, ks. Julkaisu)
   julkaisu-vahti.ps1  etäjulkaisu: ajastettu tehtävä, joka julkaisee pyynnöstä
   logo.txt            julkaisunäkymän summanen.org-logo (värikoodit)
-package.json          kirjastojen versiot (Dependabot) ja three.js:n koontikomento
+package.json          kirjastojen versiot (Dependabot) ja koontikomento (npm run build)
 package-lock.json     kirjastojen tarkat versiot
 SECURITY.md           haavoittuvuuksien ilmoittaminen
 .github/dependabot.yml  viikoittainen riippuvuuksien tarkistus
@@ -71,7 +71,8 @@ Helpoin tapa on tuplaklikata repon juuressa olevaa `julkaisu.cmd`-tiedostoa. Se 
 1. **Tuonti:** tuo Clauden toimittamat muutokset (`*.bundle` repon juuressa) ja poistaa tiedostot.
 2. **Tarkistukset:** `js/menu.js`:n `SITE_VERSION` ja `CHANGELOG.md`:n ylin versio täsmäävät. Muutoslokin ensimmäinen kohta on commit-viestin otsikko ja tagin kuvaus. Jos versio on jo tagattu ja sivun tiedostot ovat muuttuneet sen jälkeen, julkaisu pysähtyy ja pyytää nostamaan versiota. Pelkät README-, työkalu- ja asetusmuutokset menevät ylläpitojulkaisuna ilman uutta numeroa.
 3. **GitHub-tila:** hakee GitHubin muutokset (esim. Dependabot) ennen pushia.
-4. **Koonti** ja 5. **Testit:** vain valinnalla `-Koonti`: `npm ci`, `npm run build:three` ja `npm audit`.
+4. **Koonti:** `npm ci` ja `npm run build` (three.js-kooste ja GSAP `js/vendor/`-kansioon). Jos koonti muuttaa sivun kirjastoja (esim. Dependabotin päivityksen jälkeen) eikä versiota ole nostettu, julkaisu pysähtyy ja pyytää nostamaan sen.
+5. **Testit:** `npm audit`; julkaisu pysähtyy, jos kirjastoissa on tunnettuja haavoittuvuuksia.
 6. **Tallennus:** commit ja versiotagi `vX.Y.Z`, jos sitä ei vielä ole.
 7. **GitHub:** `git push --follow-tags`.
 8. **Sivu:** odottaa enintään 5 minuuttia, että https://summanen.org/ näyttää uuden version.
@@ -80,7 +81,7 @@ Valinnat (komentoriviltä, esim. `julkaisu.cmd -Demo`):
 
 - `-Demo` näyttää vaiheet muuttamatta mitään
 - `-NoPush` kaikki paitsi GitHub
-- `-Koonti` lisäksi three.js-koonti ja riippuvuuksien tarkistus
+- `-EiKoontia` ilman koontia ja `npm auditia` (esim. ilman verkkoa)
 - `-AsennaVahti` / `-PoistaVahti` etäjulkaisu (alla)
 
 Lokit ovat kansiossa `%TEMP%\summanen_org_julkaisu`. Virheessä lokin loppu näkyy vaiheiden alla.
@@ -149,8 +150,8 @@ GitHub Pages ylläpitää palvelimet ja niiden päivitykset, HTTPS-yhteyden ja v
 
 Sivu ei tarvitse npm:ää toimiakseen: kirjastot ovat valmiina `js/vendor/`-kansiossa. `package.json` kertoo niiden versiot, ja **Dependabot** (`.github/dependabot.yml`) tarkistaa ne viikoittain ja tekee päivityksistä pull requestin. Haavoittuvuushälytykset kytketään päälle repon asetuksista (Settings → Advanced Security → Dependabot alerts); ne eivät käytä GitHub Actionsia.
 
-- **three.js** (`js/vendor/three.min.js`) on oma kooste: siinä ovat vain ne osat, joita `js/forest.js` käyttää (luettelo `tools/three-entry.js`-tiedostossa), ja se asettaa globaalin `THREE`-olion. Päivitys: vaihda versio `package.json`:iin (tai yhdistä Dependabotin pull request) ja aja `npm install` ja `npm run build:three`. Jos `forest.js` alkaa käyttää uutta three.js:n osaa, lisää se `tools/three-entry.js`-tiedostoon.
-- **GSAP** (`gsap.min.js`, `ScrollTrigger.min.js`) kopioidaan sellaisenaan npm-paketin `dist`-kansiosta; päivitä myös versio `package.json`:iin.
+- **three.js** (`js/vendor/three.min.js`) on oma kooste: siinä ovat vain ne osat, joita `js/forest.js` käyttää (luettelo `tools/three-entry.js`-tiedostossa), ja se asettaa globaalin `THREE`-olion. Päivitys: vaihda versio `package.json`:iin (tai yhdistä Dependabotin pull request), nosta sivun versio ja aja `julkaisu.cmd`, joka kokoaa kirjastot (`npm ci` ja `npm run build`). Jos `forest.js` alkaa käyttää uutta three.js:n osaa, lisää se `tools/three-entry.js`-tiedostoon.
+- **GSAP** (`gsap.min.js`, `ScrollTrigger.min.js`) kopioidaan sellaisenaan npm-paketin `dist`-kansiosta (`npm run build:gsap`, mukana `npm run build`-komennossa).
 - **esbuild** on vain koontityökalu (`devDependencies`), eikä se päädy sivulle.
 - Uusin three.js vaatii WebGL 2:n. Hyvin vanhoissa selaimissa (esim. iOS 14 tai vanhempi) 3D-metsä jätetään pois, ja muu sivu toimii normaalisti.
 - **Käsin:** `npm audit`. Jokainen löydetty haavoittuvuus (CVE) verrataan CISAn KEV-luetteloon (tunnetusti hyödynnetyt haavoittuvuudet): KEV-luettelossa oleva korjataan heti, muut seuraavan päivityksen yhteydessä.
@@ -166,7 +167,7 @@ Sivun skriptit ladataan vasta HTML:n jälkeen (`defer`). Raskas 3D-metsä käynn
 | Tiedosto | Versio | Lisenssi tai oikeus |
 |---|---|---|
 | `js/vendor/three.min.js` | three.js r187 (oma kooste, vain käytetyt osat) | MIT |
-| `js/vendor/gsap.min.js`, `ScrollTrigger.min.js` | GSAP 3.12.5 | GSAP Standard License (maksuton) |
+| `js/vendor/gsap.min.js`, `ScrollTrigger.min.js` | GSAP 3.15.1 | GSAP Standard License (maksuton) |
 | `fonts/archivo-*.woff2` (4 tiedostoa) | Archivo | SIL Open Font License 1.1 |
 | `fonts/jetbrains-mono-*.woff2` (2 tiedostoa) | JetBrains Mono | SIL Open Font License 1.1 |
 | `img/sitowise-logo.webp` | – | Sitowise Oy:n tavaramerkki |

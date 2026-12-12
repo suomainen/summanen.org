@@ -3,8 +3,8 @@
 # repon asetuksista: Settings → Advanced Security → Dependabot alerts ja Dependabot security updates.
 #
 # Huom: sivu käyttää kirjastoja js/vendor/-kansiosta, ei node_modulesista. Kun yhdistät three.js:n tai
-# GSAP:n päivityksen, aja koneellasi `npm install` ja `npm run build:three` (three.js) tai kopioi
-# GSAP:n uudet tiedostot node_modules/gsap/dist/-kansiosta js/vendor/-kansioon. Ohje: README, kohta Tietoturva.
+# GSAP:n päivityksen, aja koneellasi julkaisu.cmd: se ajaa `npm ci` ja `npm run build` (three.js-kooste ja
+# GSAP js/vendor/-kansioon) ja pyytää nostamaan version, jos sivun kirjastot muuttuivat. Ohje: README.
 version: 2
 updates:
   - package-ecosystem: "npm"

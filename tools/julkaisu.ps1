@@ -1,8 +1,9 @@
 ﻿# summanen.org: julkaisu GitHubiin yhdellä tuplaklikkauksella, elävällä edistymisnäkymällä
 # (summanen.org-logo, jokainen vaihe omalla rivillään: pyörivä merkki, edistymispalkki, laskuri ja aika).
 # Ajetaan repon juuren julkaisu.cmd:stä:
-#   julkaisu.cmd            tuo Clauden bundlet, tallentaa muutokset, tekee versiotagin, vie GitHubiin ja odottaa sivua
-#   julkaisu.cmd -Koonti    kokoaa ensin three.js-paketin ja tarkistaa riippuvuudet ($BuildCmd, $TestCmd)
+#   julkaisu.cmd            tuo Clauden bundlet, kokoaa kirjastot (npm ci, three.js, GSAP), tarkistaa riippuvuudet
+#                           (npm audit), tallentaa muutokset, tekee versiotagin, vie GitHubiin ja odottaa sivua
+#   julkaisu.cmd -EiKoontia ohittaa koonnin ja npm auditin (esim. ilman verkkoa tai Node.js:ää)
 #   julkaisu.cmd -NoPush    kaikki paitsi GitHub (koeajo)
 #   julkaisu.cmd -Demo      vaiheet simuloidaan: näkymän kokeilu, mitään ei muuteta
 # Jokainen ulkoinen ohjelma kirjoittaa lokiin %TEMP%\summanen_org_julkaisu; kun vaihe epäonnistuu, lokin
@@ -13,7 +14,8 @@ param(
     [switch]$NoPush,
     # Vaiheet simuloidaan: näkymän kokeilu ja testaus
     [switch]$Demo,
-    # Sivut kootaan ja testit ajetaan ennen julkaisua
+    # Koonti ja npm audit ohitetaan (oletuksena ne ajetaan aina). -Koonti hyväksytään vanhana valintana, ei vaikutusta.
+    [switch]$EiKoontia,
     [switch]$Koonti,
     # Julkaisuvahti (etäjulkaisu puhelimella Clauden kautta): asentaa tai poistaa ajastetun tehtävän
     [switch]$AsennaVahti,
@@ -39,9 +41,10 @@ $PagePaths = @('index.html', 'en', 'evasteet', '404.html', 'css', 'js', 'img', '
 $VersionFile = 'js\menu.js'                          # mistä versio luetaan (repon juuresta)
 $VersionPattern = "^\s*const SITE_VERSION = '([^']+)'"   # ensimmäinen ryhmä = versio
 $SiteMarker = "SITE_VERSION = '{0}'"                 # versiomerkintä ($SiteCheck-tiedostossa, {0} = versio); Sivu-vaihe etsii tätä
-$BuildCmd = '(npm ci --no-audit --no-fund && npm run build:three)'   # -Koonti: kirjastot ja js/vendor/three.min.js
-$BuildPages = 2                                      # koonnin vaiheet: npm ci ja three.js-paketti (palkin 100 %)
-$TestCmd = 'npm audit'                               # -Koonti: riippuvuuksien haavoittuvuudet ("found 0 vulnerabilities")
+$BuildCmd = '(npm ci --no-audit --no-fund && npm run build)'   # koonti: kirjastot package-lock.json:n mukaan, js/vendor/
+$BuildPages = 3                                      # koonnin vaiheet: npm ci, three.js-paketti, GSAP-kopio (palkin 100 %)
+$BuildOutputs = @('js/vendor')                       # koonnin tuottamat sivun tiedostot: muutos vaatii uuden version
+$TestCmd = 'npm audit'                               # testit: riippuvuuksien haavoittuvuudet ("found 0 vulnerabilities")
 function Get-Version {
     $l = Select-String -LiteralPath (Join-Path $Repo $VersionFile) -Pattern $VersionPattern | Select-Object -First 1
     if (-not $l) { throw "Versionumeroa ei löytynyt tiedostosta $VersionFile" }
@@ -371,23 +374,29 @@ Step 'GitHub-tila' 'git fetch' {
     'GitHubista {0} uutta · julkaisematta {1} committia' -f $behind, $ahead
 }
 
-# 4 koonti (vain -Koonti): kirjastot package-lock.json:n mukaan ja oma three.js-paketti js/vendor/three.min.js
-Step 'Koonti' 'npm ci, three.js' {
-    if (-not $Koonti) { Skip 'ohitettu (julkaisu.cmd -Koonti kokoaa three.js:n)' }
-    if ($Demo) { Demo-Work 'vaihetta' $BuildPages 400; return 'three.min.js koottu (demo)' }
-    if (-not (Get-Command npm -ErrorAction SilentlyContinue)) { Fail 'Node.js (npm) puuttuu. Asenna Node.js LTS.' }
+# 4 koonti: kirjastot package-lock.json:n mukaan, oma three.js-paketti ja GSAP js/vendor/-kansioon (npm run build).
+#   Jos koonti muuttaa sivun tiedostoja (esim. Dependabotin päivitys) eikä versiota ole nostettu, julkaisu pysähtyy.
+Step 'Koonti' 'npm ci, three.js, GSAP' {
+    if ($EiKoontia) { Skip 'ohitettu (-EiKoontia)' }
+    if ($Demo) { Demo-Work 'vaihetta' $BuildPages 400; return 'js/vendor koottu (demo)' }
+    if (-not (Get-Command npm -ErrorAction SilentlyContinue)) { Fail 'Node.js (npm) puuttuu. Asenna Node.js LTS tai aja julkaisu.cmd -EiKoontia.' }
     $k = @{ n = 0; last = 'npm ci'; koko = '' }
     Run 'koonti' $BuildCmd -onLine {
         param($l, $isErr)
         if ($l -match '^(added|removed|changed|up to date)') { $k.n = [math]::Max($k.n, 1); $k.last = 'three.js-paketti' }
-        elseif ($l -match 'three\.min\.js\s+(\S+)') { $k.n = 2; $k.koko = $Matches[1]; $k.last = 'three.min.js ' + $k.koko }
+        elseif ($l -match 'three\.min\.js\s+(\S+)') { $k.n = [math]::Max($k.n, 2); $k.koko = $Matches[1]; $k.last = 'GSAP' }
+        elseif ($l -match 'build:gsap') { $k.n = 3; $k.last = 'GSAP' }
     } -onTick { Tick ('{0}/{1} · {2}' -f $k.n, $BuildPages, $k.last) ([math]::Min(0.99, $k.n / [math]::Max(1, $BuildPages))) }
-    'js/vendor/three.min.js koottu' + $(if ($k.koko) { ' · ' + $k.koko } else { '' })
+    $koottu = @(Git status --porcelain -- @BuildOutputs | Where-Object { $_ })
+    if ($koottu.Count -and (Git tag --list ($TagPrefix + $Version))) {
+        Fail "Koonti muutti sivun kirjastoja, mutta versio $Version on jo julkaistu. Nosta versio: $VersionFile ja CHANGELOG.md." (($koottu | Select-Object -First 10) -join "`n")
+    }
+    'js/vendor koottu' + $(if ($k.koko) { ' · three.min.js ' + $k.koko } else { '' }) + $(if ($koottu.Count) { (' · {0} tiedostoa muuttui' -f $koottu.Count) } else { ' · ei muutoksia' })
 }
 
-# 5 riippuvuuksien tarkistus (vain -Koonti): npm audit päättyy virheeseen, jos haavoittuvuuksia löytyy
+# 5 riippuvuuksien tarkistus: npm audit päättyy virheeseen, jos haavoittuvuuksia löytyy
 Step 'Testit' 'npm audit' {
-    if (-not $Koonti) { Skip 'ohitettu (julkaisu.cmd -Koonti ajaa npm auditin)' }
+    if ($EiKoontia) { Skip 'ohitettu (-EiKoontia)' }
     if ($Demo) { Demo-Work 'pakettia' 20 60; return '0 haavoittuvuutta (demo)' }
     $t = @{ tulos = '' }
     Run 'audit' $TestCmd -onLine {
